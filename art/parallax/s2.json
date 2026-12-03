@@ -1,0 +1,5 @@
+{"schema":"codeart2d.parallax_spec.v1","viewport":[480,270],"camera":{"x":[0,960],"y":[0,0],"zoom":[1,1]},"seed":22,"pixel_art":true,"sweep_frames":9,
+"layers":[
+{"id":"sky","kind":"sky","colors":["#8fa7bf","#c9d3d9","#efe3cf"],"bands":8,"dither":true,"sun":{"x":110,"y":60,"radius":12,"color":"#fff6dc"}},
+{"id":"clouds","kind":"clouds","scroll":0.1,"period":480,"count":4,"y_range":[20,60],"size":[8,14],"fill":"#eef0f2","shade":"#c5ccd4"},
+{"id":"far","kind":"image","role":"far","image":"bg_city_far.png","scroll":0.2,"repeat":[true,false]}]}

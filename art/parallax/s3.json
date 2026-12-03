@@ -1,0 +1,6 @@
+{"schema":"codeart2d.parallax_spec.v1","viewport":[480,270],"camera":{"x":[0,960],"y":[0,0],"zoom":[1,1]},"seed":23,"pixel_art":true,"sweep_frames":9,
+"layers":[
+{"id":"sky","kind":"sky","colors":["#f08a4b","#f6b26b","#fbe3a1"],"bands":8,"dither":true,"sun":{"x":300,"y":96,"radius":30,"color":"#ffd36e"}},
+{"id":"clouds","kind":"clouds","scroll":0.1,"period":480,"count":3,"y_range":[20,50],"size":[8,12],"fill":"#ffd6a8","shade":"#e8a070"},
+{"id":"far","kind":"ridge","role":"far","scroll":0.2,"period":480,"base_y":122,"amplitude":44,"cells":2,"fill":"#a0617a","rim":"#c98aa0","rim_px":2},
+{"id":"mid","kind":"ridge","role":"mid","scroll":0.4,"period":480,"base_y":124,"amplitude":8,"cells":5,"fill":"#b8862f","rim":"#d9a84e","trees":{"count":8,"height":[6,12],"width_ratio":1.6,"tiers":1,"color":"#5a5a2a"}}]}

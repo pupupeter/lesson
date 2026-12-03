@@ -1,0 +1,78 @@
+{
+  "schema": "generate2dmap.parallax_plan.v1",
+  "viewport": [
+    480,
+    270
+  ],
+  "camera": {
+    "x": [
+      0,
+      960
+    ],
+    "y": [
+      0,
+      0
+    ],
+    "zoom": [
+      1,
+      1
+    ],
+    "pivot": "top-left"
+  },
+  "layers": [
+    {
+      "id": "sky",
+      "role": "sky",
+      "image": "sky.png",
+      "alpha": "opaque",
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "scroll_factor": [
+        0,
+        0
+      ],
+      "repeat": [
+        false,
+        false
+      ],
+      "require_canvas_coverage": true,
+      "allow_empty": false,
+      "kind": "sky",
+      "sha256": "66f5dcd4de2dc5168c097ac90563e3e5d6b7198494aec93aae4b7c79b78faf39"
+    },
+    {
+      "id": "far",
+      "role": "far",
+      "image": "far.png",
+      "alpha": "transparent",
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "scroll_factor": [
+        0.2,
+        0
+      ],
+      "repeat": [
+        true,
+        false
+      ],
+      "require_canvas_coverage": true,
+      "allow_empty": false,
+      "kind": "image",
+      "sha256": "9ae7d7db398bdb681b3bc613de406904ba8e747b935bfe73b60a4e117537394d"
+    }
+  ]
+}

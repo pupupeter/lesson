@@ -1,0 +1,105 @@
+{
+  "schema": "generate2dmap.parallax_plan.v1",
+  "viewport": [
+    480,
+    270
+  ],
+  "camera": {
+    "x": [
+      0,
+      960
+    ],
+    "y": [
+      0,
+      0
+    ],
+    "zoom": [
+      1,
+      1
+    ],
+    "pivot": "top-left"
+  },
+  "layers": [
+    {
+      "id": "sky",
+      "role": "sky",
+      "image": "sky.png",
+      "alpha": "opaque",
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "scroll_factor": [
+        0,
+        0
+      ],
+      "repeat": [
+        false,
+        false
+      ],
+      "require_canvas_coverage": true,
+      "allow_empty": false,
+      "kind": "sky",
+      "sha256": "423299d2bfcc03da09aa1bf5b0616cf0a47b6e455ee2b8368a69e559151aa1d7"
+    },
+    {
+      "id": "clouds",
+      "role": "far",
+      "image": "clouds.png",
+      "alpha": "transparent",
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "scroll_factor": [
+        0.1,
+        0
+      ],
+      "repeat": [
+        true,
+        false
+      ],
+      "require_canvas_coverage": true,
+      "allow_empty": false,
+      "kind": "clouds",
+      "sha256": "d1146d71806fc1a31069414ee24e1a0b0ebfd05a18e87d65e8b0b4d2e658d973"
+    },
+    {
+      "id": "far",
+      "role": "far",
+      "image": "far.png",
+      "alpha": "transparent",
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "scroll_factor": [
+        0.2,
+        0
+      ],
+      "repeat": [
+        true,
+        false
+      ],
+      "require_canvas_coverage": true,
+      "allow_empty": false,
+      "kind": "image",
+      "sha256": "523988f7bf43270aaca20b21ca76e8d18868caa7262a284e470a070235bcc839"
+    }
+  ]
+}

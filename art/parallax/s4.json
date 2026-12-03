@@ -1,0 +1,4 @@
+{"schema":"codeart2d.parallax_spec.v1","viewport":[480,270],"camera":{"x":[0,960],"y":[0,0],"zoom":[1,1]},"seed":24,"pixel_art":true,"sweep_frames":9,
+"layers":[
+{"id":"sky","kind":"sky","colors":["#0b1033","#2a2466","#7a3b7a"],"bands":8,"dither":true,"stars":{"count":60,"color":"#f4f4f4","band":[0.0,0.35]},"sun":{"x":90,"y":38,"radius":10,"color":"#f4f1d0"}},
+{"id":"far","kind":"image","role":"far","image":"bg_night_far.png","scroll":0.2,"repeat":[true,false]}]}

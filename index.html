@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>어떤 탈것을 타 볼까요?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #f2c14e; --ink: #1b1d2a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0f1a; }
+  body {
+    display: grid; place-items: center; height: 100dvh;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #fff;
+  }
+  .stage {
+    position: relative; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9;
+    overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #tags { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .card, .info, .arrow, .select, .toast { z-index: 2; }
+  .fade { z-index: 3; }
+  .fade { position: absolute; inset: 0; background: #0d0f1a; opacity: 0; pointer-events: none; transition: opacity .22s; }
+  .fade.on { opacity: 1; }
+
+  /* vehicle card */
+  .card {
+    position: absolute; left: 2.2cqw; top: 2.2cqw; max-width: 38cqw;
+    padding: 1.4cqw 1.8cqw 1.5cqw; border-radius: 1.6cqw;
+    background: rgba(18, 20, 34, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.14); box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.25);
+  }
+  .count { display: inline-block; font-size: 1.15cqw; font-weight: 700; letter-spacing: .08em;
+    color: var(--ink); background: var(--accent); padding: .2cqw .8cqw; border-radius: 99px; }
+  .card h1 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 3.4cqw; line-height: 1.15; margin: .6cqw 0 .3cqw; }
+  .card h1 small { font-size: 1.5cqw; opacity: .7; margin-left: .5cqw; white-space: nowrap; }
+  .card p { margin: 0; font-size: 1.35cqw; line-height: 1.55; opacity: .92; }
+
+  /* arrows */
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 5.2cqw; height: 5.2cqw; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(18,20,34,.55); color: #fff; font-size: 2.4cqw; line-height: 1;
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .arrow:hover { background: rgba(18,20,34,.85); transform: translateY(-50%) scale(1.06); }
+  .arrow:focus-visible, .select:focus-visible, .tag:focus-visible, .close:focus-visible { outline: .25cqw solid var(--accent); outline-offset: .2cqw; }
+  .prev { left: 1.6cqw; } .next { right: 1.6cqw; }
+
+  /* select button */
+  .select {
+    display: inline-block; margin-top: 1.1cqw;
+    font-family: "Jua", sans-serif; font-size: 1.7cqw; color: var(--ink);
+    background: var(--accent); border: 0; border-radius: 99px; padding: .7cqw 2.2cqw; cursor: pointer;
+    box-shadow: 0 .35cqw 0 rgba(0,0,0,.3); transition: transform .12s, box-shadow .12s;
+  }
+  .select:hover { transform: translateY(-.15cqw); }
+  .select:active { transform: translateY(.25cqw); box-shadow: 0 .1cqw 0 rgba(0,0,0,.3); }
+  .select.done { background: #fff; }
+
+  /* guide tags over the scene */
+  .tag {
+    position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
+    font-family: "Jua", sans-serif; font-size: 1.35cqw; color: var(--ink);
+    background: #fff; border: 0; border-radius: 99px; padding: .35cqw 1cqw; cursor: pointer;
+    box-shadow: 0 .3cqw .8cqw rgba(0,0,0,.3); transition: opacity .2s; opacity: 0; pointer-events: none;
+  }
+  .tag::after { content: ""; position: absolute; left: 50%; bottom: -.5cqw; transform: translateX(-50%);
+    border: .5cqw solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .tag.show { opacity: 1; pointer-events: auto; }
+  .tag.active { background: var(--accent); }
+  .tag.active::after { border-top-color: var(--accent); }
+
+  /* guide info on the scene */
+  .info {
+    position: absolute; right: 2.2cqw; top: 2.2cqw; width: 30cqw;
+    padding: 1.4cqw 1.8cqw 1.6cqw; border-radius: 1.6cqw; color: var(--ink);
+    background: rgba(255,255,255,.94); box-shadow: 0 .8cqw 2.4cqw rgba(0,0,0,.3);
+    transform: translateY(-1cqw); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .info.open { opacity: 1; transform: none; pointer-events: auto; }
+  .info h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 2.3cqw; margin: 0 0 .5cqw; display: flex; align-items: center; gap: .8cqw; }
+  .info h2 img { height: 3.2cqw; image-rendering: pixelated; }
+  .info p { margin: 0; font-size: 1.35cqw; line-height: 1.6; }
+  .close { position: absolute; right: 1cqw; top: .8cqw; border: 0; background: none; font-size: 2cqw; cursor: pointer; color: #666; }
+
+  /* selection toast */
+  .toast {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.9);
+    padding: 1.8cqw 3cqw; border-radius: 1.8cqw; text-align: center; color: var(--ink);
+    background: #fff; box-shadow: 0 1cqw 3cqw rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .toast b { display: block; font-family: "Jua", sans-serif; font-weight: 400; font-size: 2.6cqw; margin-bottom: .4cqw; }
+  .toast span { font-size: 1.4cqw; }
+
+  .credit { position: absolute; right: 1.4cqw; bottom: 1cqw; font-size: .9cqw; opacity: .6; }
+
+  @media (max-aspect-ratio: 4/5) {
+    .card { max-width: 60cqw; } .card h1 { font-size: 5cqw; } .card p, .info p { font-size: 2.4cqw; }
+    .info { width: 56cqw; top: auto; bottom: 13cqw; } .info h2 { font-size: 3.8cqw; }
+    .tag { font-size: 2.4cqw; } .select { font-size: 3.4cqw; } .count { font-size: 2cqw; }
+    .arrow { width: 8cqw; height: 8cqw; font-size: 3.6cqw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fade, .info, .toast, .tag { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="탈것 선택">
+  <canvas id="cv" width="480" height="270"></canvas>
+  <div id="tags"></div>
+
+  <section class="card" aria-live="polite">
+    <span class="count" id="count">1 / 4</span>
+    <h1 id="name">소달구지</h1>
+    <p id="desc"></p>
+    <button class="select" id="select">이 차로 선택하기</button>
+  </section>
+
+  <aside class="info" id="info" aria-live="polite">
+    <button class="close" id="close" aria-label="닫기">×</button>
+    <h2><img id="infoImg" alt=""><span id="infoName"></span></h2>
+    <p id="infoText"></p>
+  </aside>
+
+  <button class="arrow prev" id="prev" aria-label="이전 탈것">◀</button>
+  <button class="arrow next" id="next" aria-label="다음 탈것">▶</button>
+
+  <div class="toast" id="toast" role="status"><b id="toastTitle"></b><span id="toastText"></span></div>
+  <div class="fade" id="fade"></div>
+  <div class="credit">픽셀 아트: Agent Sprite Forge codeart2d (코드로 그림)</div>
+</main>
+
+<script src="assets/bg/plans.js"></script>
+<script>
+(() => {
+  const W = 480, H = 270, HY = 122;            // canvas size and horizon line
+  const DMIN = 0.7, DMAX = 24, SPAN = 1000;     // depth range of the looping world
+  const K = SPAN / (DMAX - DMIN);              // world units per depth unit
+  const SC = 2.2;                              // sprite scale factor (native size at depth 2.2)
+  const sp = n => `assets/sprites/${n}.png`;
+
+  const SCENES = [
+    {
+      id: "s1", name: "소달구지", sub: "牛車", accent: "#f2c14e",
+      desc: "시골길을 따라 천천히 덜컹덜컹! 소달구지를 타고 황금빛 논과 들판 풍경을 여유롭게 감상해요.",
+      pick: "느긋한 시골길 여행을 시작해요.",
+      vehicle: { img: "v_oxcart", bob: 1.2, bobHz: 1.6, sway: 0 }, loopSec: 16,
+      ground: ["#7fbf4f", "#72b046"], road: ["#c9a26b", "#c09860"], rumble: ["#a67c45", "#dcbb84"], lanes: [], roadW: 120,
+      filler: [["f_tree", 1, 1.6, 2.6], ["f_house", 1, 2.2, 3.2], ["i_rice_a", .8, 1.1, 2.4], ["f_tree", .9, 1.5, 3]],
+      guide: [
+        { name: "백로", frames: ["i_egret_a", "i_egret_b"], fps: 4, lat: -1.5, fly: 22, scale: 1,
+          text: "논에서 개구리와 미꾸라지를 찾는 하얀 새예요. 긴 다리로 성큼성큼 걷다가 날개를 펴고 날아올라요." },
+        { name: "참새", frames: ["i_sparrow_a", "i_sparrow_b"], fps: 5, lat: 1.35, scale: 1.1,
+          text: "들판을 통통 뛰어다니며 떨어진 낟알을 콕콕 쪼아 먹는 작은 새예요. 짹짹 소리가 정겨워요." },
+        { name: "벼", frames: ["i_rice_a", "i_rice_b"], fps: 1.2, lat: -1.25, scale: 1.1,
+          text: "가을이 되면 무거운 이삭이 고개를 숙여요. 우리가 매일 먹는 쌀이 바로 여기서 나와요." },
+        { name: "허수아비", frames: ["i_scarecrow_a", "i_scarecrow_b"], fps: 1, lat: 1.7, scale: 1,
+          text: "새들이 벼를 쪼아 먹지 못하게 논을 지키는 들판의 파수꾼! 바람이 불면 팔을 흔들어요." },
+      ],
+    },
+    {
+      id: "s2", name: "오토바이", sub: "Motorcycle", accent: "#ff8c42",
+      desc: "꽉 막힌 도로도 걱정 없어요! 날렵한 오토바이로 멈춰 선 차들 사이를 이리저리 빠져나가요.",
+      pick: "막히는 도로를 시원하게 빠져나가 볼까요?",
+      vehicle: { img: "v_motorbike", bob: 1, bobHz: 3, sway: 46, swayHz: .45 }, loopSec: 9,
+      ground: ["#a9a49a", "#9f9a90"], road: ["#4a4e57", "#464a53"], rumble: ["#d8d3ca", "#8a857c"], lanes: [-.5, 0, .5], roadW: 210,
+      filler: [["f_shop_a", 1, 1.55, 2], ["f_shop_b", 1, 1.55, 2], ["f_shop_c", 1, 1.55, 2], ["f_streettree", 1, 1.18, 1.3]],
+      cars: [["f_car_red", -.75], ["f_car_white", .25], ["f_car_blue", .75], ["f_car_gray", -.25], ["f_car_white", -.75], ["f_car_red", .75]],
+      guide: [
+        { name: "신호등", frames: ["i_light_r", "i_light_r", "i_light_g", "i_light_g", "i_light_y"], fps: .9, lat: -1.12, scale: 1.1,
+          text: "빨강·노랑·초록 불빛으로 차들의 흐름을 정리해 줘요. 빨간불에는 꼭 멈춰요!" },
+        { name: "택시", frames: ["i_taxi_a", "i_taxi_b"], fps: 2, lat: .25, car: true, scale: 1,
+          text: "노란 택시가 손님을 태우고 막힌 길을 조금씩 나아가요. 깜빡이를 켜고 차선을 바꾸려 해요." },
+        { name: "시내버스", frames: ["i_bus_a", "i_bus_b"], fps: 1.5, lat: -.25, car: true, scale: 1,
+          text: "많은 사람을 한 번에 태우는 커다란 버스예요. 정류장마다 멈춰서 승객을 태워요." },
+        { name: "비둘기", frames: ["i_pigeon_a", "i_pigeon_b"], fps: 2.5, lat: 1.18, scale: 1.1,
+          text: "도시의 인도에서 부스러기를 찾아 고개를 까딱까딱 쪼아요. 사람을 봐도 잘 도망가지 않아요." },
+      ],
+    },
+    {
+      id: "s3", name: "사파리 오프로드 차량", sub: "Safari 4×4", accent: "#e8a33d",
+      desc: "울퉁불퉁한 흙길도 거뜬해요. 아프리카 대초원을 달리며 야생동물을 가까이에서 만나요.",
+      pick: "아프리카 대초원으로 출발합니다!",
+      vehicle: { img: "v_jeep", bob: 2, bobHz: 2.4, sway: 0 }, loopSec: 12,
+      ground: ["#d9a84e", "#cf9e45"], road: ["#c08a4a", "#b88244"], rumble: ["#a87638", "#e0b85a"], lanes: [], roadW: 115,
+      filler: [["f_acacia", 1, 1.8, 3.4], ["f_bush", 1, 1.2, 2.6], ["f_rock", 1, 1.2, 2.2], ["f_acacia", .8, 2, 4]],
+      guide: [
+        { name: "기린", frames: ["i_giraffe_a", "i_giraffe_b"], fps: 1.2, lat: -1.9, scale: 1,
+          text: "목이 아주 긴 초원의 키다리예요. 높은 아카시아 나무의 잎을 쏙쏙 따 먹어요." },
+        { name: "코끼리", frames: ["i_elephant_a", "i_elephant_b"], fps: .8, lat: 2.2, scale: 1,
+          text: "땅 위에서 가장 큰 동물이에요. 긴 코를 번쩍 들어 물을 뿌리고 인사해요." },
+        { name: "얼룩말", frames: ["i_zebra_a", "i_zebra_b"], fps: 1, lat: -1.4, scale: 1,
+          text: "검은색과 흰색 줄무늬가 멋진 말이에요. 무리를 지어 다니며 풀을 뜯어요." },
+        { name: "사자", frames: ["i_lion_a", "i_lion_b"], fps: .7, lat: 1.45, scale: 1,
+          text: "초원의 왕! 낮에는 나무 그늘에 누워 느긋하게 하품을 하며 쉬어요." },
+      ],
+    },
+    {
+      id: "s4", name: "테슬라", sub: "Tesla", accent: "#5ce1ff",
+      desc: "조용하고 매끄러운 전기차를 타고 반짝이는 대도시로! 하늘 높이 솟은 고층 빌딩 사이를 달려요.",
+      pick: "반짝이는 도시의 밤을 달려 볼까요?",
+      vehicle: { img: "v_ev", bob: .5, bobHz: 1, sway: 0 }, loopSec: 10,
+      ground: ["#3a3d52", "#35384c"], road: ["#2b2d3a", "#282a36"], rumble: ["#c9c9d9", "#5a5f7a"], lanes: [-.5, 0, .5], roadW: 200,
+      filler: [["f_tower_a", 1, 1.7, 2.6], ["f_tower_b", 1, 1.7, 2.6], ["f_tower_c", 1, 1.7, 2.6], ["f_planter", 1, 1.15, 1.25]],
+      guide: [
+        { name: "초고층 빌딩", frames: ["i_tower_a", "i_tower_b"], fps: 1, lat: -2.1, scale: .9,
+          text: "구름에 닿을 듯 높이 솟은 빌딩이에요. 꼭대기의 빨간 경고등이 비행기에게 위치를 알려 줘요." },
+        { name: "대형 전광판", frames: ["i_billboard_a", "i_billboard_b"], fps: .8, lat: 1.6, scale: 1.1,
+          text: "화려한 영상이 쉴 새 없이 바뀌는 도시의 대형 스크린이에요. 밤거리를 환하게 물들여요." },
+        { name: "전기차 충전소", frames: ["i_charger_a", "i_charger_b"], fps: 1.5, lat: 1.2, scale: 1.2,
+          text: "전기차가 잠시 쉬며 배터리를 가득 채우는 곳이에요. 휘발유 대신 전기로 달려요." },
+        { name: "가로등", frames: ["i_lamp_a", "i_lamp_b"], fps: 2, lat: -1.15, scale: 1.1,
+          text: "밤이 되면 환하게 켜져 거리를 안전하게 밝혀 줘요. 요즘은 전기를 아끼는 LED 가로등이 많아요." },
+      ],
+    },
+  ];
+
+  // ---------------------------------------------------------------- image loading
+  const IMG = {};
+  const load = src => IMG[src] || (IMG[src] = Object.assign(new Image(), { src }));
+  const need = new Set();
+  SCENES.forEach(s => {
+    need.add(sp(s.vehicle.img));
+    s.filler.forEach(f => need.add(sp(f[0])));
+    (s.cars || []).forEach(c => need.add(sp(c[0])));
+    s.guide.forEach(g => g.frames.forEach(f => need.add(sp(f))));
+    (window.BG_PLANS[s.id] || []).forEach(l => need.add(l.src));
+  });
+  need.forEach(load);
+
+  // ---------------------------------------------------------------- DOM
+  const $ = id => document.getElementById(id);
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const stage = $("stage"), tagsEl = $("tags"), info = $("info"), toast = $("toast"), selectBtn = $("select");
+
+  let hover = false, idx = 0, scene, world = [], tags = [], camZ = 0, speed = 1, openGuide = -1, chosen = -1, t0 = performance.now();
+
+  // deterministic pseudo-random for layouts
+  const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  function buildWorld() {
+    const r = rnd(97 + idx * 13);
+    world = [];
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const f = scene.filler[Math.floor(r() * scene.filler.length)];
+      const side = i % 2 ? 1 : -1;
+      world.push({ img: f[0], z: (i + r() * .6) / N * SPAN, lat: side * (f[2] + r() * (f[3] - f[2])), scale: f[1] * (.85 + r() * .3) });
+    }
+    (scene.cars || []).forEach((c, i) => world.push({ img: c[0], z: (i + .5) / scene.cars.length * SPAN, lat: c[1], scale: 1, car: true }));
+    // each guide item appears twice per loop
+    scene.guide.forEach((g, gi) => [0, .5].forEach(o =>
+      world.push({ guide: gi, z: ((gi + .5) / 4 * .5 + o) * SPAN, lat: g.lat, scale: g.scale, car: g.car, phase: gi * .37 })));
+  }
+
+  function buildTags() {
+    tagsEl.innerHTML = ""; hover = false;
+    tags = scene.guide.map((g, gi) => {
+      const b = document.createElement("button");
+      b.className = "tag"; b.textContent = g.name; b.type = "button";
+      b.addEventListener("click", e => { e.stopPropagation(); toggleGuide(gi); });
+      b.addEventListener("pointerenter", () => { hover = true; });
+      b.addEventListener("pointerleave", () => { hover = false; });
+      tagsEl.appendChild(b);
+      return b;
+    });
+  }
+
+  function toggleGuide(gi) {
+    if (openGuide === gi) return closeGuide();
+    openGuide = gi;
+    const g = scene.guide[gi];
+    $("infoName").textContent = g.name;
+    $("infoText").textContent = g.text;
+    $("infoImg").src = sp(g.frames[0]);
+    info.classList.add("open");
+    tags.forEach((t, i) => t.classList.toggle("active", i === gi));
+  }
+  function closeGuide() {
+    openGuide = -1; info.classList.remove("open");
+    tags.forEach(t => t.classList.remove("active"));
+  }
+
+  function setScene(i, animate = true) {
+    const apply = () => {
+      idx = (i + SCENES.length) % SCENES.length;
+      scene = SCENES[idx];
+      stage.style.setProperty("--accent", scene.accent);
+      $("count").textContent = `${idx + 1} / ${SCENES.length}`;
+      $("name").innerHTML = `${scene.name}<small>${scene.sub}</small>`;
+      $("desc").textContent = scene.desc;
+      selectBtn.textContent = chosen === idx ? "선택 완료 ✓" : "이 차로 선택하기";
+      selectBtn.classList.toggle("done", chosen === idx);
+      closeGuide(); toast.classList.remove("on");
+      camZ = 0; speed = 1;
+      buildWorld(); buildTags();
+    };
+    if (!animate) return apply();
+    $("fade").classList.add("on");
+    setTimeout(() => { apply(); $("fade").classList.remove("on"); }, 220);
+  }
+
+  $("prev").onclick = () => setScene(idx - 1);
+  $("next").onclick = () => setScene(idx + 1);
+  $("close").onclick = closeGuide;
+  selectBtn.onclick = () => {
+    chosen = idx;
+    selectBtn.textContent = "선택 완료 ✓"; selectBtn.classList.add("done");
+    $("toastTitle").textContent = `${scene.name} 선택 완료!`;
+    $("toastText").textContent = scene.pick;
+    toast.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove("on"), 2200);
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") setScene(idx - 1);
+    else if (e.key === "ArrowRight") setScene(idx + 1);
+    else if (e.key === "Escape") closeGuide();
+  });
+  let sx = null;
+  stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) setScene(idx + (dx < 0 ? 1 : -1));
+  });
+
+  // ---------------------------------------------------------------- rendering
+  const ready = img => img && img.complete && img.naturalWidth;
+  let curve = 0;
+  const centerX = p => W / 2 + curve * (1 - p) * (1 - p);
+
+  function drawBackdrop() {
+    (window.BG_PLANS[scene.id] || []).forEach(l => {
+      const img = IMG[l.src]; if (!ready(img)) return;
+      const off = Math.round(-(curve * 3 + camZ * .004) * l.scroll * 10);
+      if (!l.repeat) { ctx.drawImage(img, 0, 0); return; }
+      const w = img.width, x0 = ((off % w) + w) % w - w;
+      for (let x = x0; x < W; x += w) ctx.drawImage(img, x, 0);
+    });
+  }
+
+  function drawGround() {
+    const s = scene;
+    for (let y = HY; y < H; y++) {
+      const p = (y - HY + 1) / (H - HY);
+      const d = 1 / p, wz = camZ + d * K;
+      const band = Math.floor(wz / 38) & 1;
+      ctx.fillStyle = s.ground[band]; ctx.fillRect(0, y, W, 1);
+      const cx = centerX(p), hw = s.roadW * p, rw = Math.max(1, hw * .09);
+      ctx.fillStyle = s.rumble[band]; ctx.fillRect(Math.round(cx - hw - rw), y, Math.ceil(hw * 2 + rw * 2), 1);
+      ctx.fillStyle = s.road[band]; ctx.fillRect(Math.round(cx - hw), y, Math.ceil(hw * 2), 1);
+      if (s.lanes.length && (Math.floor(wz / 26) & 1)) {
+        ctx.fillStyle = s.id === "s4" ? "#e9e9f0" : "#f2f2f2";
+        const lw = Math.max(1, hw * .018);
+        s.lanes.forEach(f => ctx.fillRect(Math.round(cx + f * hw - lw / 2), y, Math.ceil(lw), 1));
+      }
+    }
+    // soft haze along the horizon
+    const g = ctx.createLinearGradient(0, HY - 6, 0, HY + 16);
+    g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.4, scene.id === "s4" ? "rgba(120,80,160,.25)" : "rgba(255,255,255,.22)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, HY - 6, W, 22);
+  }
+
+  function project(o, t) {
+    const moveZ = o.car ? camZ * .55 : camZ;           // cars ahead drive too, just slower
+    const rel = (((o.z - moveZ) % SPAN) + SPAN) % SPAN;
+    const d = DMIN + rel / SPAN * (DMAX - DMIN);
+    const p = 1 / d;
+    return { d, p, x: centerX(p) + o.lat * scene.roadW * p, y: HY + p * (H - HY), s: Math.min(p * SC * o.scale, 4) };
+  }
+
+  function draw(now) {
+    const t = (now - t0) / 1000;
+    const dt = Math.min(.05, (now - (draw.last || now)) / 1000); draw.last = now;
+    const target = openGuide >= 0 || hover ? 0 : 1;     // pause while a guide is open or a tag is pointed at
+    speed += (target - speed) * Math.min(1, dt * 4);
+    camZ += SPAN / scene.loopSec * dt * speed;
+    curve = 34 * Math.sin(camZ / SPAN * Math.PI * 2);
+
+    ctx.clearRect(0, 0, W, H);
+    drawBackdrop();
+    drawGround();
+
+    const items = world.map(o => ({ o, ...project(o, t) })).filter(it => it.p > .045).sort((a, b) => a.d - b.d).reverse();
+    const best = new Array(scene.guide.length).fill(null);
+    for (const it of items) {
+      const o = it.o;
+      let img, lift = 0;
+      if (o.guide !== undefined) {
+        const g = scene.guide[o.guide];
+        const fr = Math.floor(t * g.fps + o.phase * 7) % g.frames.length;
+        img = IMG[sp(g.frames[fr])];
+        if (g.fly) lift = (g.fly + Math.sin(t * 2.2 + o.phase * 9) * 8) * it.p * SC * .5;
+      } else img = IMG[sp(o.img)];
+      if (!ready(img)) continue;
+      const w = img.width * it.s, h = img.height * it.s;
+      const x = Math.round(it.x - w / 2), y = Math.round(it.y - h - lift);
+      if (x > W || x + w < 0 || y > H) continue;
+      ctx.fillStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath(); ctx.ellipse(it.x, it.y, w * .42, Math.max(1, h * .05), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(img, x, y, Math.round(w), Math.round(h));
+      if (o.guide !== undefined && it.d > 1.15 && it.d < 7.5 && x > -w / 3 && x + w < W + w / 3) {
+        const cur = best[o.guide];
+        if (!cur || it.d < cur.d) best[o.guide] = { d: it.d, x: it.x, y };
+      }
+    }
+
+    // the chosen vehicle, seen from behind
+    const v = scene.vehicle, vimg = IMG[sp(v.img)];
+    if (ready(vimg)) {
+      const vs = 1.15, w = vimg.width * vs, h = vimg.height * vs;
+      const bob = Math.round(Math.sin(t * Math.PI * 2 * v.bobHz) * v.bob * speed);
+      const sway = v.sway ? Math.sin(t * Math.PI * 2 * v.swayHz) * v.sway : 0;
+      const cx = W / 2 + sway, by = H - 6;
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.beginPath(); ctx.ellipse(cx, by, w * .48, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.translate(cx, by + bob);
+      if (v.sway) ctx.rotate(Math.cos(t * Math.PI * 2 * v.swayHz) * .08);
+      ctx.drawImage(vimg, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h));
+      ctx.restore();
+    }
+
+    // place the guide tags over their items (in % of the stage)
+    tags.forEach((tag, gi) => {
+      const b = best[gi];
+      const show = !!b || openGuide === gi && tag._last;
+      if (b) tag._last = b;
+      const pos = b || tag._last;
+      tag.classList.toggle("show", show);
+      if (pos) { tag.style.left = (pos.x / W * 100) + "%"; tag.style.top = (Math.max(6, pos.y - 3) / H * 100) + "%"; }
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  setScene(0, false);
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
