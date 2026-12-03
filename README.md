@@ -24,6 +24,7 @@
 
 ## 실행
 `index.html`을 브라우저로 열거나 GitHub Pages로 배포하세요.
+`?car=1`~`4`를 붙이면 해당 탈것 화면으로 바로 열립니다 (예: `https://pupupeter.github.io/lesson/?car=3`).
 
 그림을 다시 만들려면:
 ```bash

@@ -520,7 +520,8 @@
   let saved = null;
   try { saved = localStorage.getItem("driveMode"); } catch (e) {}
   setMode(new URLSearchParams(location.search).get("mode") || saved || "auto");
-  setScene(0, false);
+  const startCar = +new URLSearchParams(location.search).get("car");  // ?car=1..4 opens that vehicle
+  setScene(startCar >= 1 && startCar <= 4 ? startCar - 1 : 0, false);
   requestAnimationFrame(draw);
 })();
 </script>
