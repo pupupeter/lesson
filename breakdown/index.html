@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장면 분해 素材拆解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #fbf6ea; color: #2b2118; font-family: "Noto Sans KR", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3 { font-family: "Jua", sans-serif; font-weight: 400; }
+  h1 { font-size: 34px; margin: 0 0 4px; }
+  header p { margin: 0 0 8px; opacity: .75; }
+  header a { color: inherit; }
+  section { background: #fff; border: 3px solid #2b2118; border-radius: 18px; padding: 18px; margin-top: 24px; box-shadow: 0 5px 0 #2b2118; }
+  h2 { font-size: 26px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2 span { background: #2b2118; color: #fff; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; font-size: 20px; }
+  h2 small { font-size: 16px; opacity: .6; }
+  h3 { font-size: 18px; margin: 18px 0 8px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; opacity: .7; margin-top: 6px; }
+  img { image-rendering: pixelated; display: block; max-width: 100%; }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+  .bg img { width: 100%; border-radius: 10px; }
+  .side { display: grid; gap: 16px; }
+  .obj img, .side .obj img { margin: 0 auto; max-height: 200px; }
+  .obj { background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 20px 20px; border: 1px solid #ddd; border-radius: 10px; padding: 10px; text-align: center; }
+  .audio audio { width: 100%; }
+  .guides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .guides .obj { display: flex; flex-direction: column; justify-content: flex-end; }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr; } .guides { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>장면 분해 · 素材拆解</h1>
+  <p>四個情境拆成 GIF 動態圖：情境背景圖、車子、四個介紹物（含名稱），以及背景音樂。 <a href="../">← 메인 페이지</a></p>
+</header>
+<section>
+  <h2><span>1</span>소달구지 <small>牛車</small></h2>
+  <div class="row">
+    <figure class="bg"><img src="s1_oxcart/background.gif" alt="소달구지 배경"><figcaption>情境背景圖 · background.gif</figcaption></figure>
+    <div class="side">
+      <figure class="obj"><img src="s1_oxcart/vehicle.gif" alt="소달구지"><figcaption>車子 · vehicle.gif</figcaption></figure>
+      <figure class="audio"><figcaption>背景音樂 · bgm.mp3</figcaption><audio controls loop preload="none" src="s1_oxcart/bgm.mp3"></audio></figure>
+    </div>
+  </div>
+  <h3>四個介紹物</h3>
+  <div class="guides"><figure class="obj"><img src="s1_oxcart/guide1_백로.gif" alt=""><figcaption>백로</figcaption></figure><figure class="obj"><img src="s1_oxcart/guide2_참새.gif" alt=""><figcaption>참새</figcaption></figure><figure class="obj"><img src="s1_oxcart/guide3_벼.gif" alt=""><figcaption>벼</figcaption></figure><figure class="obj"><img src="s1_oxcart/guide4_허수아비.gif" alt=""><figcaption>허수아비</figcaption></figure></div>
+</section><section>
+  <h2><span>2</span>오토바이 <small>機車</small></h2>
+  <div class="row">
+    <figure class="bg"><img src="s2_motorbike/background.gif" alt="오토바이 배경"><figcaption>情境背景圖 · background.gif</figcaption></figure>
+    <div class="side">
+      <figure class="obj"><img src="s2_motorbike/vehicle.gif" alt="오토바이"><figcaption>車子 · vehicle.gif</figcaption></figure>
+      <figure class="audio"><figcaption>背景音樂 · bgm.mp3</figcaption><audio controls loop preload="none" src="s2_motorbike/bgm.mp3"></audio></figure>
+    </div>
+  </div>
+  <h3>四個介紹物</h3>
+  <div class="guides"><figure class="obj"><img src="s2_motorbike/guide1_신호등.gif" alt=""><figcaption>신호등</figcaption></figure><figure class="obj"><img src="s2_motorbike/guide2_택시.gif" alt=""><figcaption>택시</figcaption></figure><figure class="obj"><img src="s2_motorbike/guide3_시내버스.gif" alt=""><figcaption>시내버스</figcaption></figure><figure class="obj"><img src="s2_motorbike/guide4_비둘기.gif" alt=""><figcaption>비둘기</figcaption></figure></div>
+</section><section>
+  <h2><span>3</span>사파리 오프로드 차량 <small>越野車</small></h2>
+  <div class="row">
+    <figure class="bg"><img src="s3_safari/background.gif" alt="사파리 오프로드 차량 배경"><figcaption>情境背景圖 · background.gif</figcaption></figure>
+    <div class="side">
+      <figure class="obj"><img src="s3_safari/vehicle.gif" alt="사파리 오프로드 차량"><figcaption>車子 · vehicle.gif</figcaption></figure>
+      <figure class="audio"><figcaption>背景音樂 · bgm.mp3</figcaption><audio controls loop preload="none" src="s3_safari/bgm.mp3"></audio></figure>
+    </div>
+  </div>
+  <h3>四個介紹物</h3>
+  <div class="guides"><figure class="obj"><img src="s3_safari/guide1_기린.gif" alt=""><figcaption>기린</figcaption></figure><figure class="obj"><img src="s3_safari/guide2_코끼리.gif" alt=""><figcaption>코끼리</figcaption></figure><figure class="obj"><img src="s3_safari/guide3_얼룩말.gif" alt=""><figcaption>얼룩말</figcaption></figure><figure class="obj"><img src="s3_safari/guide4_사자.gif" alt=""><figcaption>사자</figcaption></figure></div>
+</section><section>
+  <h2><span>4</span>테슬라 <small>特斯拉</small></h2>
+  <div class="row">
+    <figure class="bg"><img src="s4_tesla/background.gif" alt="테슬라 배경"><figcaption>情境背景圖 · background.gif</figcaption></figure>
+    <div class="side">
+      <figure class="obj"><img src="s4_tesla/vehicle.gif" alt="테슬라"><figcaption>車子 · vehicle.gif</figcaption></figure>
+      <figure class="audio"><figcaption>背景音樂 · bgm.mp3</figcaption><audio controls loop preload="none" src="s4_tesla/bgm.mp3"></audio></figure>
+    </div>
+  </div>
+  <h3>四個介紹物</h3>
+  <div class="guides"><figure class="obj"><img src="s4_tesla/guide1_초고층빌딩.gif" alt=""><figcaption>초고층빌딩</figcaption></figure><figure class="obj"><img src="s4_tesla/guide2_대형전광판.gif" alt=""><figcaption>대형전광판</figcaption></figure><figure class="obj"><img src="s4_tesla/guide3_전기차충전소.gif" alt=""><figcaption>전기차충전소</figcaption></figure><figure class="obj"><img src="s4_tesla/guide4_가로등.gif" alt=""><figcaption>가로등</figcaption></figure></div>
+</section>
+</main>
+</body>
+</html>

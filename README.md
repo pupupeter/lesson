@@ -30,3 +30,15 @@
 pip install numpy pillow "resvg-py>=0.5,<0.6"
 ASF=/path/to/agent-sprite-forge ./build.sh
 ```
+
+## 장면 분해 (素材拆解)
+`breakdown/` 폴더에 네 장면을 GIF와 음악으로 나눠 두었습니다 — 갤러리: `breakdown/index.html`
+
+| 파일 | 내용 |
+|------|------|
+| `background.gif` | 탈것·안내 대상 없이 반복되는 장면 배경 |
+| `vehicle.gif` | 탈것 (투명 배경, 흔들림 애니메이션) |
+| `guide1~4_<이름>.gif` | 안내 대상 4개 (이름표 포함, 투명 배경) |
+| `bgm.mp3` | 장면별 배경 음악 (끊김 없이 반복, 코드로 합성) |
+
+다시 만들려면: `python art/breakdown.py Jua-Regular.ttf` (pillow, numpy, ffmpeg 필요)
