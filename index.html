@@ -143,6 +143,8 @@
   const K = SPAN / (DMAX - DMIN);              // world units per depth unit
   const SC = 2.2;                              // sprite scale factor (native size at depth 2.2)
   const sp = n => `assets/sprites/${n}.png`;
+  // Google Apps Script Web App URL (apps-script/Code.gs 배포 후 붙여넣기)
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwumWYGpFyE0mBAoKS6UDxDgPHLlNz5z65sMxPh5TwDI0wtroB1PksQi9owX6DOMkqo/exec";
 
   const SCENES = [
     {
@@ -311,6 +313,8 @@
   $("close").onclick = closeGuide;
   selectBtn.onclick = () => {
     chosen = idx;
+    fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({ car: idx + 1 }) })
+      .catch(err => console.warn("시트 저장 실패", err));
     selectBtn.textContent = "선택 완료 ✓"; selectBtn.classList.add("done");
     $("toastTitle").textContent = `${scene.name} 선택 완료!`;
     $("toastText").textContent = scene.pick;
