@@ -51,3 +51,7 @@ ASF=/path/to/agent-sprite-forge ./build.sh
 - 서버: `wss://mqtt1.webduino.io:443/mqtt` (Webduino 기본 서버) · 토픽: `pupupeter-lesson-car` (`?topic=이름`으로 변경 가능)
 - 명령: `auto` / `webbit`(모드 전환) · `toggle`(출발/정지) · `go` · `stop` · `next` · `prev` · `select` · `1`~`4`
 - 키보드 테스트: 스페이스 키 = 출발/정지
+
+## Web:Bit 積木參考 (`webbit/`)
+- `webbit/index.html` — 按鈕遙控、九軸體感遙控、JSON 讀取選車（show / control）的積木參考圖
+- `webbit/cars.json` — 四台車的背景、車子、音樂圖片網址，以及最新選車 JSON 網址、MQTT 主題

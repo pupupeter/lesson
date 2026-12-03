@@ -1,0 +1,42 @@
+{
+  "latest": "https://script.google.com/macros/s/AKfycbwumWYGpFyE0mBAoKS6UDxDgPHLlNz5z65sMxPh5TwDI0wtroB1PksQi9owX6DOMkqo/exec",
+  "mqttTopic": "pupupeter-lesson-car",
+  "cars": [
+    {
+      "car": 1,
+      "name": "소달구지",
+      "zh": "牛車",
+      "bg": "https://pupupeter.github.io/lesson/breakdown/s1_oxcart/background.gif",
+      "vehicle": "https://pupupeter.github.io/lesson/breakdown/s1_oxcart/vehicle.gif",
+      "bgm": "https://pupupeter.github.io/lesson/breakdown/s1_oxcart/bgm.mp3",
+      "page": "https://pupupeter.github.io/lesson/?car=1"
+    },
+    {
+      "car": 2,
+      "name": "오토바이",
+      "zh": "機車",
+      "bg": "https://pupupeter.github.io/lesson/breakdown/s2_motorbike/background.gif",
+      "vehicle": "https://pupupeter.github.io/lesson/breakdown/s2_motorbike/vehicle.gif",
+      "bgm": "https://pupupeter.github.io/lesson/breakdown/s2_motorbike/bgm.mp3",
+      "page": "https://pupupeter.github.io/lesson/?car=2"
+    },
+    {
+      "car": 3,
+      "name": "사파리 오프로드 차량",
+      "zh": "越野車",
+      "bg": "https://pupupeter.github.io/lesson/breakdown/s3_safari/background.gif",
+      "vehicle": "https://pupupeter.github.io/lesson/breakdown/s3_safari/vehicle.gif",
+      "bgm": "https://pupupeter.github.io/lesson/breakdown/s3_safari/bgm.mp3",
+      "page": "https://pupupeter.github.io/lesson/?car=3"
+    },
+    {
+      "car": 4,
+      "name": "테슬라",
+      "zh": "特斯拉",
+      "bg": "https://pupupeter.github.io/lesson/breakdown/s4_tesla/background.gif",
+      "vehicle": "https://pupupeter.github.io/lesson/breakdown/s4_tesla/vehicle.gif",
+      "bgm": "https://pupupeter.github.io/lesson/breakdown/s4_tesla/bgm.mp3",
+      "page": "https://pupupeter.github.io/lesson/?car=4"
+    }
+  ]
+}

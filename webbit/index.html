@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web:Bit 遙控積木</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  :root {
+    --ground: #eef2f0;
+    --paper: #ffffff;
+    --ink: #1f2a2c;
+    --muted: #5b6b6d;
+    --line: #d5dedb;
+    --grid: #d9e2df;
+    --work: #f7faf8;
+    --accent: #2f8f83;
+    --pill: #ffffff;
+    --pill-ink: #2a2f30;
+    /* Blockly category colours, close to the Web:Bit editor */
+    --c-board: #4e9fd1;
+    --c-event: #e5a03b;
+    --c-mqtt: #8a6ad0;
+    --c-sensor: #23a094;
+    --c-matrix: #e0675a;
+    --c-logic: #5d82cf;
+    --c-loop: #58a85a;
+    --c-math: #5b67c9;
+    --c-text: #e2a33a;
+    --c-var: #cf78a6;
+    --c-sheet: #3fae8c;
+    --c-func: #8a96a8;
+    --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #141b1c; --paper: #1c2526; --ink: #e5eeec; --muted: #9aaeab; --line: #2e3b3c;
+      --grid: #253233; --work: #172021; --accent: #5cc4b6; --pill: #f4f7f6;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #141b1c; --paper: #1c2526; --ink: #e5eeec; --muted: #9aaeab; --line: #2e3b3c;
+    --grid: #253233; --work: #172021; --accent: #5cc4b6; --pill: #f4f7f6;
+  }
+
+  body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.65; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 64px; display: grid; gap: 28px; }
+
+  header { display: grid; gap: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); font-weight: 900; line-height: 1.2; text-wrap: balance; }
+  header p { margin: 0; max-width: 68ch; color: var(--muted); }
+  .conn { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px 4px 10px; }
+  .chip code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+  .chip button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+  .chip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a { text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
+  nav a:hover { border-color: var(--accent); }
+
+  .prog { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); overflow: hidden; scroll-margin-top: 16px; }
+  .about { padding: 22px; display: grid; align-content: start; gap: 12px; border-right: 1px solid var(--line); }
+  .about h2 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.3; text-wrap: balance; }
+  .about p { margin: 0; color: var(--muted); }
+  .about ol, .about ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+  .about li::marker { color: var(--accent); font-weight: 700; }
+  .map { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; align-items: center; }
+  .map span:nth-child(odd) { font-weight: 500; }
+  .map code { font-family: var(--mono); font-size: 13px; background: var(--ground); border-radius: 5px; padding: 1px 6px; }
+  .note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+
+  .work { background-color: var(--work); background-image: radial-gradient(var(--grid) 1.2px, transparent 1.3px); background-size: 22px 22px; padding: 22px; overflow-x: auto; display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+
+  /* ---- blocks ---- */
+  .blk { --c: var(--c-board); background: var(--c); color: #fff; border-radius: 7px; font-size: 14px; font-weight: 500; line-height: 1.3; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.12); width: max-content; position: relative; }
+  .blk > .row { display: flex; align-items: center; gap: 7px; padding: 7px 11px; white-space: nowrap; }
+  .blk.hat { border-top-left-radius: 22px 14px; }
+  .blk.hat > .row:first-child { padding-top: 11px; }
+  .mouth { margin-left: 14px; padding: 4px 0 4px 0; display: grid; gap: 3px; background: var(--work); border-radius: 0 6px 6px 0; min-width: 110px; min-height: 22px; }
+  .work .mouth { background: color-mix(in srgb, var(--work) 100%, transparent); }
+  .foot { height: 12px; }
+  .stack { display: grid; gap: 3px; }
+  .v { background: var(--pill); color: var(--pill-ink); border-radius: 999px; padding: 1px 9px; font-weight: 500; }
+  .v.str::before { content: "“ "; color: #a77a1e; } .v.str::after { content: " ”"; color: #a77a1e; }
+  .v.mono { font-family: var(--mono); font-size: 13px; }
+  .dd { background: rgba(0,0,0,.16); border-radius: 6px; padding: 1px 8px; }
+  .dd::after { content: " ▾"; font-size: 11px; opacity: .85; }
+  .val { --c: var(--c-math); background: var(--c); border-radius: 999px; padding: 3px 9px; display: inline-flex; align-items: center; gap: 6px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+  .val.sq { border-radius: 6px; }
+  .led { display: inline-grid; grid-template-columns: repeat(5, 6px); gap: 1px; background: rgba(0,0,0,.25); padding: 3px; border-radius: 4px; }
+  .led i { width: 6px; height: 6px; background: rgba(255,255,255,.18); border-radius: 1px; }
+  .led i.on { background: var(--lc, #7cf3c8); }
+  .cmt { font-size: 12px; color: var(--muted); max-width: 38ch; line-height: 1.5; }
+
+  footer { color: var(--muted); font-size: 13px; max-width: 75ch; }
+
+  @media (max-width: 820px) {
+    .prog { grid-template-columns: minmax(0, 1fr); }
+    .about { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">WEBDUINO BLOCKLY · WEB:BIT 教育版</div>
+    <h1>用 Web:Bit 遙控「選一台車」</h1>
+    <p>下面是三段積木程式的參考圖，照著在 Web:Bit 編輯器拖拉就可以。網頁要切到右上角的 <b>Web:Bit</b> 模式，車子才會等你的訊號出發。積木上的文字是依照編輯器整理的，實際名稱可能會有一點差異，請找最接近的積木。</p>
+    <div class="conn">
+      <span class="chip">MQTT 主題 <code id="topic">pupupeter-lesson-car</code><button type="button" id="copyTopic">複製</button></span>
+      <span>伺服器：Webduino 預設（<code>mqtt1.webduino.io</code>）</span>
+    </div>
+    <nav aria-label="程式">
+      <a href="#buttons">按鈕遙控</a>
+      <a href="#motion">九軸體感遙控</a>
+      <a href="#sheet">JSON 讀取選車</a>
+    </nav>
+  </header>
+
+  <!-- ===================================================== 1 buttons -->
+  <section class="prog" id="buttons">
+    <div class="about">
+      <h2>按鈕遙控</h2>
+      <p>最簡單的版本：按 A 讓車子出發或停下，按 B 換下一台車。</p>
+      <div class="map">
+        <span>按鈕 A</span><span><code>toggle</code> 出發 / 停止</span>
+        <span>按鈕 B</span><span><code>next</code> 下一台車</span>
+        <span>A + B</span><span><code>select</code> 選這台車</span>
+      </div>
+      <ol>
+        <li>「開發板」拉出 <b>使用 Web:Bit 控制</b>，填入你的 Device ID。</li>
+        <li>在「執行」裡放三個按鈕事件。</li>
+        <li>每個事件裡放 MQTT 的 <b>發布訊息</b>，主題填上方那個。</li>
+      </ol>
+      <p class="note">LED 顯示只是讓你知道有按到，可以不放。</p>
+    </div>
+    <div class="work" role="img" aria-label="按鈕遙控的積木程式">
+      <div class="blk hat" style="--c:var(--c-board)">
+        <div class="row">使用 <span class="dd">Web:Bit</span> <span class="dd">Device ID：你的ID</span> 控制</div>
+        <div class="row">執行</div>
+        <div class="mouth"><div class="stack">
+
+          <div class="blk" style="--c:var(--c-event)">
+            <div class="row">當 <span class="dd">A</span> 按鈕 <span class="dd">被按下</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">MQTT 發布 主題 <span class="v str mono">pupupeter-lesson-car</span> 訊息 <span class="v str mono">toggle</span></div></div>
+              <div class="blk" style="--c:var(--c-matrix)"><div class="row">矩陣 LED 顯示 <span class="led" style="--lc:#7cf3c8"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+
+          <div class="blk" style="--c:var(--c-event)">
+            <div class="row">當 <span class="dd">B</span> 按鈕 <span class="dd">被按下</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">MQTT 發布 主題 <span class="v str mono">pupupeter-lesson-car</span> 訊息 <span class="v str mono">next</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+
+          <div class="blk" style="--c:var(--c-event)">
+            <div class="row">當 <span class="dd">A+B</span> 按鈕 <span class="dd">被按下</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">MQTT 發布 主題 <span class="v str mono">pupupeter-lesson-car</span> 訊息 <span class="v str mono">select</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+
+        </div></div>
+        <div class="foot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 2 motion -->
+  <section class="prog" id="motion">
+    <div class="about">
+      <h2>九軸體感遙控</h2>
+      <p>把 Web:Bit 當方向盤：用九軸感測器讀出板子的傾斜角度，往哪邊傾就送對應的指令。每 0.2 秒檢查一次，只有在動作改變時才送訊息，所以傾斜一次只會換一台車，要回正後再傾一次。</p>
+      <div class="map">
+        <span>往前傾</span><span><code>go</code> 出發</span>
+        <span>往後傾</span><span><code>stop</code> 停止</span>
+        <span>往左傾</span><span><code>prev</code> 上一台車</span>
+        <span>往右傾</span><span><code>next</code> 下一台車</span>
+        <span>搖一搖</span><span><code>select</code> 選這台車</span>
+      </div>
+      <p class="note">角度方向依拿法而定。如果往前傾卻變成停止，把俯仰角那兩行的 <b>&lt;</b> 和 <b>&gt;</b> 對調即可；30 度太敏感可以改成 40。</p>
+    </div>
+    <div class="work" role="img" aria-label="九軸體感遙控的積木程式">
+      <div class="blk hat" style="--c:var(--c-board)">
+        <div class="row">使用 <span class="dd">Web:Bit</span> <span class="dd">Device ID：你的ID</span> 控制</div>
+        <div class="row">執行</div>
+        <div class="mouth"><div class="stack">
+
+          <div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">last</span> 為 <span class="v str"></span></div></div>
+
+          <div class="blk" style="--c:var(--c-loop)">
+            <div class="row">重複 <span class="dd">當</span> <span class="val sq" style="--c:var(--c-logic)">真</span></div>
+            <div class="mouth"><div class="stack">
+
+              <div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">cmd</span> 為 <span class="v str"></span></div></div>
+
+              <div class="blk" style="--c:var(--c-logic)">
+                <div class="row">如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-sensor)">九軸感測器 <span class="dd">俯仰角 Pitch</span></span> &lt; <span class="v">-30</span></span></div>
+                <div class="mouth"><div class="stack"><div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">cmd</span> 為 <span class="v str mono">go</span></div></div></div></div>
+                <div class="row">否則如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-sensor)">九軸感測器 <span class="dd">俯仰角 Pitch</span></span> &gt; <span class="v">30</span></span></div>
+                <div class="mouth"><div class="stack"><div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">cmd</span> 為 <span class="v str mono">stop</span></div></div></div></div>
+                <div class="row">否則如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-sensor)">九軸感測器 <span class="dd">翻滾角 Roll</span></span> &lt; <span class="v">-30</span></span></div>
+                <div class="mouth"><div class="stack"><div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">cmd</span> 為 <span class="v str mono">prev</span></div></div></div></div>
+                <div class="row">否則如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-sensor)">九軸感測器 <span class="dd">翻滾角 Roll</span></span> &gt; <span class="v">30</span></span></div>
+                <div class="mouth"><div class="stack"><div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">cmd</span> 為 <span class="v str mono">next</span></div></div></div></div>
+                <div class="foot"></div>
+              </div>
+
+              <div class="blk" style="--c:var(--c-logic)">
+                <div class="row">如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-var)">cmd</span> ≠ <span class="v str"></span></span> 且 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-var)">cmd</span> ≠ <span class="val" style="--c:var(--c-var)">last</span></span></span></div>
+                <div class="mouth"><div class="stack">
+                  <div class="blk" style="--c:var(--c-mqtt)"><div class="row">MQTT 發布 主題 <span class="v str mono">pupupeter-lesson-car</span> 訊息 <span class="val" style="--c:var(--c-var)">cmd</span></div></div>
+                </div></div>
+                <div class="foot"></div>
+              </div>
+
+              <div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">last</span> 為 <span class="val" style="--c:var(--c-var)">cmd</span></div></div>
+              <div class="blk" style="--c:var(--c-loop)"><div class="row">等待 <span class="v">0.2</span> 秒</div></div>
+
+            </div></div>
+            <div class="foot"></div>
+          </div>
+
+          <div class="blk" style="--c:var(--c-event)">
+            <div class="row">當 Web:Bit <span class="dd">搖晃</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">MQTT 發布 主題 <span class="v str mono">pupupeter-lesson-car</span> 訊息 <span class="v str mono">select</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+
+        </div></div>
+        <div class="foot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 3 sheet (JSON) -->
+  <section class="prog" id="sheet">
+    <div class="about">
+      <h2>用 JSON 讀取最新選車，顯示情境圖片</h2>
+      <p>老師範例的 JSON 版：網頁選車後會把車款寫進試算表，Web:Bit 透過 Apps Script 網址直接拿到<b>最新一筆</b>，不用再算最後一列、也不用「建立字串」。</p>
+      <div class="map">
+        <span>網址回傳</span><span><code>{"time":"2026/12/03 11:28:41","car":1}</code></span>
+        <span>time</span><span>最新一筆的時間（台灣時間）</span>
+        <span>car</span><span>最新的車款編號 1–4</span>
+      </div>
+      <div class="map">
+        <span>1 牛車</span><span><code>breakdown/s1_oxcart/</code></span>
+        <span>2 機車</span><span><code>breakdown/s2_motorbike/</code></span>
+        <span>3 越野車</span><span><code>breakdown/s3_safari/</code></span>
+        <span>4 特斯拉</span><span><code>breakdown/s4_tesla/</code></span>
+      </div>
+      <p class="note">每個資料夾裡用 <code>background.gif</code> 當 bg-picture、<code>vehicle.gif</code> 當 car，網址開頭都是 <code>https://pupupeter.github.io/lesson/</code>。背景是 960×540、車子有透明背景，尺寸和位置可以依互動區大小微調。</p>
+      <ol>
+        <li>用讀取 JSON 的積木（「網路」或「JSON」分類）打開 Apps Script 網址。</li>
+        <li>把 JSON 的 <code>car</code> 存進 <b>selectcar</b>，讓綠色怪獸說出來。</li>
+        <li>呼叫 <b>show</b>：依車款在網頁互動區加入兩張圖片：背景 <b>bg-picture</b> 和車子 <b>car</b>。最後把車子縮成 40%，放到 x 400、y 170。</li>
+        <li>再呼叫 <b>control</b>：按 A 讓車子往左移、按 B 往右移（移動距離截圖被切掉，先填 10，再依效果調整）。</li>
+      </ol>
+      <p class="note">試算表的版本是「載入試算表 → n = 最後一列 → 儲存格 b+n」；JSON 版把這三塊換成一塊讀取 JSON，其餘一樣。</p>
+    </div>
+    <div class="work" role="img" aria-label="用 JSON 讀取最新選車的積木程式">
+      <div class="blk hat" style="--c:var(--c-board)">
+        <div class="row">使用 <span class="dd">Web:Bit</span> <span class="dd">模擬器</span> 控制</div>
+        <div class="row">執行</div>
+        <div class="mouth"><div class="stack">
+          <div class="blk" style="--c:var(--c-sheet)">
+            <div class="row">讀取 JSON 網址 <span class="v str mono">https://script.google.com/macros/s/AKfycbwumWYGpFyE0…</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-var)"><div class="row">設定 <span class="dd">selectcar</span> 為 <span class="val sq" style="--c:var(--c-sheet)">JSON 的 <span class="v str mono">car</span></span></div></div>
+              <div class="blk" style="--c:var(--c-board)"><div class="row"><span class="dd">綠色怪獸</span> 說 <span class="val" style="--c:var(--c-var)">selectcar</span></div></div>
+              <div class="blk" style="--c:var(--c-board)"><div class="row"><span class="dd">紅色怪獸</span> 說 <span class="val sq" style="--c:var(--c-sheet)">JSON 的 <span class="v str mono">time</span></span></div></div>
+              <div class="blk" style="--c:var(--c-func)"><div class="row">show</div></div>
+              <div class="blk" style="--c:var(--c-func)"><div class="row">control</div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+        </div></div>
+        <div class="foot"></div>
+      </div>
+
+      <div class="blk hat" style="--c:var(--c-func)">
+        <div class="row">建立 <span class="v">show</span></div>
+        <div class="mouth"><div class="stack">
+          <div class="blk" style="--c:var(--c-logic)">
+            <div class="row">如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-var)">selectcar</span> = <span class="v">1</span></span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">bg-picture ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s1_oxcart/background.gif</span></div></div>
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">car ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s1_oxcart/vehicle.gif</span></div></div>
+            </div></div>
+            <div class="row">否則，如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-var)">selectcar</span> = <span class="v">2</span></span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">bg-picture ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s2_motorbike/background.gif</span></div></div>
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">car ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s2_motorbike/vehicle.gif</span></div></div>
+            </div></div>
+            <div class="row">否則，如果 <span class="val sq" style="--c:var(--c-logic)"><span class="val" style="--c:var(--c-var)">selectcar</span> = <span class="v">3</span></span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">bg-picture ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s3_safari/background.gif</span></div></div>
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">car ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s3_safari/vehicle.gif</span></div></div>
+            </div></div>
+            <div class="row">否則</div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">bg-picture ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s4_tesla/background.gif</span></div></div>
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row"><span class="dd">加入</span> 圖片，名稱 <span class="val" style="--c:var(--c-var)">car ▾</span> 網址 <span class="v str mono">https://pupupeter.github.io/lesson/breakdown/s4_tesla/vehicle.gif</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+          <div class="blk" style="--c:var(--c-mqtt)"><div class="row">圖片 <span class="val" style="--c:var(--c-var)">car ▾</span> 的尺寸設定為 <span class="v">40</span> <span class="dd">%</span></div></div>
+          <div class="blk" style="--c:var(--c-mqtt)"><div class="row">圖片 <span class="val" style="--c:var(--c-var)">car ▾</span> 定位到 x <span class="v">400</span> y <span class="v">170</span></div></div>
+        </div></div>
+        <div class="foot"></div>
+      </div>
+      <div class="blk hat" style="--c:var(--c-func)">
+        <div class="row">建立 <span class="v">control</span></div>
+        <div class="mouth"><div class="stack">
+          <div class="blk" style="--c:var(--c-matrix)">
+            <div class="row">當按鈕開關 <span class="dd">A</span> 被 <span class="dd">按下</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">圖片 <span class="val" style="--c:var(--c-var)">car ▾</span> 往 <span class="dd">左</span> 移動 <span class="v">10</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+          <div class="blk" style="--c:var(--c-matrix)">
+            <div class="row">當按鈕開關 <span class="dd">B</span> 被 <span class="dd">按下</span></div>
+            <div class="mouth"><div class="stack">
+              <div class="blk" style="--c:var(--c-mqtt)"><div class="row">圖片 <span class="val" style="--c:var(--c-var)">car ▾</span> 往 <span class="dd">右</span> 移動 <span class="v">10</span></div></div>
+            </div></div>
+            <div class="foot"></div>
+          </div>
+        </div></div>
+        <div class="foot"></div>
+      </div>
+      <p class="cmt">Apps Script 網址：<code>https://script.google.com/macros/s/AKfycbwumWYGpFyE0mBAoKS6UDxDgPHLlNz5z65sMxPh5TwDI0wtroB1PksQi9owX6DOMkqo/exec</code></p>
+    </div>
+  </section>
+
+  <footer>網頁可以接收的所有訊息：<code>go</code>、<code>stop</code>、<code>toggle</code>、<code>next</code>、<code>prev</code>、<code>select</code>、<code>1</code>–<code>4</code>（直接跳到某台車）、<code>auto</code> / <code>webbit</code>（切換模式）。自動模式下會忽略出發和停止的訊息。</footer>
+</div>
+
+<script>
+  document.getElementById("copyTopic").addEventListener("click", e => {
+    const t = document.getElementById("topic").textContent, b = e.currentTarget;
+    const done = () => { b.textContent = "已複製"; setTimeout(() => (b.textContent = "複製"), 1500); };
+    navigator.clipboard.writeText(t).then(done, () => {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById("topic"));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  });
+</script>
+</body>
+</html>
