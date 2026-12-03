@@ -44,7 +44,9 @@ ASF=/path/to/agent-sprite-forge ./build.sh
 다시 만들려면: `python art/breakdown.py Jua-Regular.ttf` (pillow, numpy, ffmpeg 필요)
 
 ## Web:Bit 리모컨 (Webduino Blockly)
-차는 멈춘 상태로 시작하고, Web:Bit에서 MQTT 메시지를 받으면 출발합니다.
+오른쪽 위에서 운전 모드를 고릅니다 (`?mode=auto` / `?mode=webbit`로도 지정 가능).
+- **자동**: 차가 계속 앞으로 달립니다.
+- **Web:Bit**: 차가 멈춘 상태로 기다리다가 Web:Bit에서 MQTT 메시지를 받으면 출발합니다.
 - 서버: `wss://mqtt1.webduino.io:443/mqtt` (Webduino 기본 서버) · 토픽: `pupupeter-lesson-car` (`?topic=이름`으로 변경 가능)
-- 명령: `toggle`(출발/정지) · `go` · `stop` · `next` · `prev` · `select` · `1`~`4`
+- 명령: `auto` / `webbit`(모드 전환) · `toggle`(출발/정지) · `go` · `stop` · `next` · `prev` · `select` · `1`~`4`
 - 키보드 테스트: 스페이스 키 = 출발/정지
