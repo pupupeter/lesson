@@ -42,3 +42,9 @@ ASF=/path/to/agent-sprite-forge ./build.sh
 | `bgm.mp3` | 장면별 배경 음악 (끊김 없이 반복, 코드로 합성) |
 
 다시 만들려면: `python art/breakdown.py Jua-Regular.ttf` (pillow, numpy, ffmpeg 필요)
+
+## Web:Bit 리모컨 (Webduino Blockly)
+차는 멈춘 상태로 시작하고, Web:Bit에서 MQTT 메시지를 받으면 출발합니다.
+- 서버: `wss://mqtt1.webduino.io:443/mqtt` (Webduino 기본 서버) · 토픽: `pupupeter-lesson-car` (`?topic=이름`으로 변경 가능)
+- 명령: `toggle`(출발/정지) · `go` · `stop` · `next` · `prev` · `select` · `1`~`4`
+- 키보드 테스트: 스페이스 키 = 출발/정지

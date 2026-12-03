@@ -98,6 +98,16 @@
   .toast b { display: block; font-family: "Jua", sans-serif; font-weight: 400; font-size: 2.6cqw; margin-bottom: .4cqw; }
   .toast span { font-size: 1.4cqw; }
 
+  /* Web:Bit remote status */
+  .remote {
+    position: absolute; right: 1.4cqw; top: 1.2cqw; z-index: 2; display: flex; align-items: center; gap: .6cqw;
+    padding: .5cqw 1.1cqw; border-radius: 99cqw; background: rgba(255,255,255,.9); color: var(--ink);
+    font-size: 1.1cqw; box-shadow: 0 .3cqw 0 rgba(0,0,0,.25);
+  }
+  .remote i { width: .9cqw; height: .9cqw; border-radius: 50%; background: #bbb; }
+  .remote.on i { background: #3ecf5a; }
+  .remote b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 1.3cqw; }
+
   .credit { position: absolute; right: 1.4cqw; bottom: 1cqw; font-size: .9cqw; opacity: .6; }
 
   @media (max-aspect-ratio: 4/5) {
@@ -132,10 +142,12 @@
 
   <div class="toast" id="toast" role="status"><b id="toastTitle"></b><span id="toastText"></span></div>
   <div class="fade" id="fade"></div>
+  <div class="remote" id="remote"><i></i><b>Web:Bit</b><span id="remoteText">연결 중…</span></div>
   <div class="credit">픽셀 아트: Agent Sprite Forge codeart2d (코드로 그림)</div>
 </main>
 
 <script src="assets/bg/plans.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script>
 (() => {
   const W = 480, H = 270, HY = 122;            // canvas size and horizon line
@@ -144,6 +156,9 @@
   const SC = 2.2;                              // sprite scale factor (native size at depth 2.2)
   const sp = n => `assets/sprites/${n}.png`;
   // Google Apps Script Web App URL (apps-script/Code.gs 배포 후 붙여넣기)
+  // Web:Bit (Webduino Blockly) sends commands to this MQTT topic: go / stop / toggle / next / prev / select / 1-4
+  const MQTT_URL = "wss://mqtt1.webduino.io:443/mqtt";
+  const MQTT_TOPIC = new URLSearchParams(location.search).get("topic") || "pupupeter-lesson-car";
   const SHEET_URL = "https://script.google.com/macros/s/AKfycbwumWYGpFyE0mBAoKS6UDxDgPHLlNz5z65sMxPh5TwDI0wtroB1PksQi9owX6DOMkqo/exec";
 
   const SCENES = [
@@ -241,7 +256,7 @@
   ctx.imageSmoothingEnabled = false;
   const stage = $("stage"), tagsEl = $("tags"), info = $("info"), toast = $("toast"), selectBtn = $("select");
 
-  let hover = false, idx = 0, scene, world = [], tags = [], camZ = 0, speed = 1, openGuide = -1, chosen = -1, t0 = performance.now();
+  let hover = false, idx = 0, scene, world = [], tags = [], camZ = 0, speed = 0, openGuide = -1, chosen = -1, running = false, t0 = performance.now();
 
   // deterministic pseudo-random for layouts
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -321,8 +336,41 @@
     toast.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove("on"), 2200);
   };
+  function setRunning(on) {
+    if (on === running) return;
+    running = on;
+    $("toastTitle").textContent = on ? "출발! 🚦" : "정지 ✋";
+    $("toastText").textContent = on ? scene.pick : "잠시 멈췄어요.";
+    toast.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove("on"), 1500);
+  }
+
+  function command(msg) {
+    const c = String(msg).trim().toLowerCase();
+    if (["go", "start", "출발", "啟動"].includes(c)) setRunning(true);
+    else if (["stop", "정지", "停止"].includes(c)) setRunning(false);
+    else if (c === "toggle") setRunning(!running);
+    else if (c === "next") setScene(idx + 1);
+    else if (c === "prev") setScene(idx - 1);
+    else if (c === "select") selectBtn.onclick();
+    else if (/^[1-4]$/.test(c)) setScene(+c - 1);
+  }
+
+  // Web:Bit remote over the Webduino MQTT broker
+  const remote = $("remote"), remoteText = $("remoteText");
+  if (window.mqtt) {
+    const client = mqtt.connect(MQTT_URL, { username: "webduino", password: "webduino", reconnectPeriod: 3000 });
+    client.on("connect", () => {
+      client.subscribe(MQTT_TOPIC);
+      remote.classList.add("on"); remoteText.textContent = "A: 출발/정지 · B: 다음 차";
+    });
+    client.on("close", () => { remote.classList.remove("on"); remoteText.textContent = "연결 끊김, 다시 연결 중…"; });
+    client.on("message", (t, payload) => command(payload.toString()));
+  } else remoteText.textContent = "연결 실패 (스페이스 키로 출발)";
+
   document.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") setScene(idx - 1);
+    if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); setRunning(!running); }
+    else if (e.key === "ArrowLeft") setScene(idx - 1);
     else if (e.key === "ArrowRight") setScene(idx + 1);
     else if (e.key === "Escape") closeGuide();
   });
@@ -383,7 +431,7 @@
   function draw(now) {
     const t = (now - t0) / 1000;
     const dt = Math.min(.05, (now - (draw.last || now)) / 1000); draw.last = now;
-    const target = openGuide >= 0 || hover ? 0 : 1;     // pause while a guide is open or a tag is pointed at
+    const target = running && openGuide < 0 && !hover ? 1 : 0;  // parked until started; pause while a guide is open or a tag is pointed at
     speed += (target - speed) * Math.min(1, dt * 4);
     camZ += SPAN / scene.loopSec * dt * speed;
     curve = 34 * Math.sin(camZ / SPAN * Math.PI * 2);
